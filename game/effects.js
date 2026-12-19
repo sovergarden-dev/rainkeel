@@ -17,8 +17,7 @@ const flat = color => new T.MeshBasicMaterial({color});
 const matte = () => new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1});
 export function createEffects(scene) {
   const flames=pool(scene,new T.ConeGeometry(1,2,7),1300,flat(0xffffff));
-  const smokeMat=matte();smokeMat.transparent=true;smokeMat.opacity=.48;smokeMat.depthWrite=false;
-  const smoke=pool(scene,new T.IcosahedronGeometry(1,1),580,smokeMat);
+  const smoke=pool(scene,new T.IcosahedronGeometry(1,1),580,matte());
   const earth=pool(scene,new T.CylinderGeometry(1,1,.12,10),170,matte());
   const foam=pool(scene,new T.IcosahedronGeometry(1,0),780,flat(0xffffff));
   const spray=pool(scene,new T.BoxGeometry(1,1,1),200,flat(0xffffff));
@@ -60,7 +59,7 @@ export function createEffects(scene) {
             flames.put(x,g+height*.74,n,2.25,height*.88,1.9,noise(id)*5,0xe04b24,.25);
             flames.put(x-.55,g+height*.54,n-.72,1.68,height*.65,1.48,noise(id)*5,0xff9221,-.13);
             flames.put(x-.85,g+height*.35,n-1.10,1.1,height*.44,1.12,0,0xffdb65,.12);
-            if(j%4===0){const t=fract(s.time*.23+noise(id)),r=.68+t*1.8;smoke.put(x+4.4*t,g+3.2+t*8,n+3.4*t,r,r*1.32,r,noise(id)*5,t<.6?0x82796d:0xa7a396);}
+            if(j%6===0){const t=fract(s.time*.23+noise(id)),r=.49+t*.95;smoke.put(x+4.4*t,g+3.2+t*8,n+3.4*t,r,r*1.32,r,noise(id)*5,t<.6?0x82796d:0xa7a396);}
           }
         }
       }

@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DAM, FRONTS, RAD, angleError, clamp, neutralInput, startFlight, terrain } from '../game/state.js';
 import { frontCoordinates, frontOut } from '../game/fires.js';
 import { step } from '../game/missions.js';
@@ -19,7 +19,7 @@ function steer(s, absoluteHeading, height, speed, maxDescent = 2.1) {
   return u;
 }
 
-function track(s, course, across, height, speed, descent) {
+export function track(s, course, across, height, speed, descent) {
   const h=course*RAD;
   const crosswind=s.wind.x*Math.cos(h)-s.wind.n*Math.sin(h);
   const correction=Math.atan2(-across,120)/RAD;
@@ -87,5 +87,7 @@ function record(mission) {
   writeFileSync(dir+(mission==='FIRE RUN'?'fire-run':'water-lift')+'.json',JSON.stringify(tape)+'\n');
   console.log(JSON.stringify({mission,marks:tape.marks,result:s.result,fronts:s.fronts.map(f=>f.cells.map(Math.round)),touchdown:s.touchdown,changes:tape.changes.length,events:tape.events}));
 }
-record('FIRE RUN');
-record('WATER LIFT');
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
+  record('FIRE RUN');
+  record('WATER LIFT');
+}

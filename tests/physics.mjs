@@ -5,6 +5,7 @@ import { advanceFlight } from '../game/flight.js';
 import { releaseWater, predictImpact, scoopWater } from '../game/water.js';
 import { step } from '../game/missions.js';
 import { surfaceContact } from '../game/landing.js';
+import { track } from './flight-recorder.mjs';
 
 function near(actual,want,epsilon){assert.ok(Math.abs(actual-want)<=epsilon,JSON.stringify({actual,want,epsilon}));}
 const controls=neutralInput();
@@ -66,3 +67,37 @@ for(const [name,hz] of [['fire-run',30],['fire-run',144],['water-lift',75]]){
   assert.equal(s.won,true);assert.equal(s.tick,tape.end);assert.equal(s.scoops,1);near(s.fuel,tape.events.at(-1).fuel,.006);
   console.log('Replay',name,hz+' Hz',s.tick,s.result);
 }
+
+const drill=startFlight(),drillTape=JSON.parse(readFileSync(new URL('../replays/fire-run.json',import.meta.url)));
+let segment=0,lastInput,stage='outbound',eastOffset=0,crossed=false;
+while(drill.running && drill.tick<24000){
+  let u;
+  if(stage==='outbound'){
+    if(drillTape.changes[segment]?.[0]===drill.tick)lastInput=drillTape.changes[segment++];
+    const [,roll,nose,throttle,scoop]=lastInput;
+    u={...controls,roll,nose,throttle,scoop};
+    if(drill.n>1070){assert.equal(drill.out,0);stage='east';}
+  }else if(stage==='east'){
+    u=track(drill,90,1150-drill.n,28,39);
+    u.drop=drill.water>0;
+    if(drill.x>410){eastOffset=drill.x+175;stage='south';}
+  }else if(stage==='south'){
+    u=track(drill,180,eastOffset-drill.x,28,39);
+    if(drill.n < -535)stage='west';
+  }else if(stage==='west'){
+    u=track(drill,270,drill.n+750,23,39);
+    if(drill.x<198)stage='refill';
+  }else if(stage==='refill'){
+    u=track(drill,0,drill.x,drill.n<-500?23:.39,38.8);
+    u.scoop=drill.n>-240;
+    if(drill.water>=CAPACITY){assert.equal(drill.scoops,2);stage='repeat';}
+  }else{
+    u=track(drill,0,drill.x,15.35,38.9);
+    const impact=drill.prediction.impact.n;
+    u.drop=impact>=900&&impact<971;
+    if(drill.out){crossed=true;break;}
+  }
+  step(drill,u);
+}
+assert.ok(crossed,JSON.stringify({stage,eastOffset,tick:drill.tick,x:drill.x,n:drill.n,y:drill.y,result:drill.result,water:drill.water,cells:drill.fronts[0].cells}));
+console.log('Missed exit ring, returned to lake, refilled and extinguished the missed front',drill.tick,drill.scoops,drill.fuel.toFixed(2)+' L fuel');
