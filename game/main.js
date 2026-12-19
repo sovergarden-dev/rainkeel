@@ -33,7 +33,7 @@ function tick(){
   if(tape){
     const row=tape.changes[change];if(row&&row[0]===s.tick){current=row;change++;}
     const [,roll,nose,throttle,scoop,drop,brake,gear,view]=current;
-    u={roll,nose,throttle,scoop,drop,brake,gear,view};
+    u={roll,nose,throttle,scoop:!!scoop,drop:!!drop,brake:!!brake,gear:!!gear,view:!!view};
   }else u=controls.read();
   step(s,u);camera.tick(s);
 }

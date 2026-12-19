@@ -92,7 +92,7 @@ export function makeAircraft(scene) {
     ailerons.forEach((a,i)=>a.rotation.x=(i?1:-1)*s.bank*RAD*.42);
     elevator.rotation.x=s.pitch*RAD*.8;rudder.rotation.y=s.bank*RAD*.22;
     doors.forEach((d,i)=>d.rotation.z=(i?-1:1)*(s.dropOpen?1.15:0));
-    wheels.forEach((w,i)=>{w.rotation.x=(1-s.gear)*1.5;w.position.y=1.35+(s.onRunway?.11:0);w.children[1].rotation.x=s.wheelTurn;});
+    wheels.forEach(w=>{w.visible=s.gear>.06;w.rotation.x=(1-s.gear)*1.5;w.position.y=1.35+(s.onRunway?.11:0);w.children[1].rotation.x=s.wheelTurn;});
     scoop.rotation.x=(1-s.scoop)*1.45;
   }};
 }

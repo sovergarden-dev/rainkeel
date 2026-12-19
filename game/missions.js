@@ -1,7 +1,7 @@
 import { DAM, DT, RUNWAY, finish } from './state.js';
 import { advanceFlight } from './flight.js';
 import { scoopWater, releaseWater } from './water.js';
-import { surfaceContact } from './landing.js';
+import { gearContacts, surfaceContact } from './landing.js';
 import { frontOut } from './fires.js';
 
 export function objective(s) {
@@ -17,9 +17,10 @@ export function objective(s) {
 export function step(s, input) {
   if (!s.running || s.paused) return;
   const previousN = s.n;
+  const wheels = s.gear > .9 && !s.onRunway ? gearContacts(s) : null;
   s.tick++; s.time = s.tick * DT;
   advanceFlight(s, input);
-  surfaceContact(s, input);
+  surfaceContact(s, input, wheels);
   if (!s.running) return;
   scoopWater(s, input);
   releaseWater(s, input);

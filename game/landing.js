@@ -1,10 +1,10 @@
-import { DT, RAD, RUNWAY, angleError, clamp, finish, lakeExtent, terrain, toKnots } from './state.js';
+import { DT, RAD, RUNWAY, angleError, clamp, coastDistance, finish, lakeExtent, terrain, toKnots } from './state.js';
 
 export function onStrip(x, n) {
   return x <= RUNWAY.east && x >= RUNWAY.west && Math.abs(n - RUNWAY.north) <= RUNWAY.width / 2;
 }
 
-function gearContacts(s) {
+export function gearContacts(s) {
   const b = s.bank * RAD, p = s.pitch * RAD, h = s.heading * RAD;
   return [[-2.8, -1.6], [2.8, -1.6], [0, 4.3]].map(([side, fore]) => ({
     x: s.x + side * Math.cos(h) + fore * Math.sin(h),
@@ -13,7 +13,7 @@ function gearContacts(s) {
   }));
 }
 
-export function surfaceContact(s, input) {
+export function surfaceContact(s, input, previousWheels) {
   if (s.onRunway) {
     s.speed = Math.max(0, s.speed - DT * ((input.brake ? 3.7 : 1.2) - 0.8 * s.power));
     s.heading += input.roll * DT * 6 * clamp(s.speed / 15, 0, 1);
@@ -25,7 +25,7 @@ export function surfaceContact(s, input) {
   }
   const ground = terrain(s.x, s.n);
   const agl = s.y - ground;
-  const water = lakeExtent(s.x, s.n) < 0.97;
+  const water = lakeExtent(s.x, s.n) < 0.97 || coastDistance(s.x, s.n) >= 0;
   const wheels = gearContacts(s);
   const wheelHit = s.gear > 0.95 && wheels.some(w => w.y <= terrain(w.x, w.n));
   const wingHeight = agl + 1.8 - 12.7 * Math.abs(Math.sin(s.bank * RAD));
@@ -41,10 +41,11 @@ export function surfaceContact(s, input) {
   if (s.gear < 0.95) { finish(s, 'Gear-up landing'); return; }
   if (!wheels.every(w => onStrip(w.x, w.n)) || Math.abs(angleError(270, s.heading)) > 12) { finish(s, 'Missed runway alignment'); return; }
   const knots = toKnots(s.speed);
-  if (Math.abs(s.bank) > 8 || s.vy < -3 || knots > 94 || knots < 51 + s.water / 450) {
-    finish(s, 'Hard landing · ' + Math.round(knots) + ' kt / ' + (-s.vy).toFixed(1) + ' m/s'); return;
+  const descent = previousWheels ? Math.min(...wheels.flatMap((w,i)=>w.y<=terrain(w.x,w.n)?[(w.y-previousWheels[i].y)/DT]:[])) : s.vy;
+  if (Math.abs(s.bank) > 8 || descent < -3 || knots > 94 || knots < 51 + s.water / 450) {
+    finish(s, 'Hard landing · ' + Math.round(knots) + ' kt / ' + (-descent).toFixed(1) + ' m/s'); return;
   }
-  s.touchdown = { tick: s.tick, speed: knots, descent: s.vy, x: s.x, n: s.n };
+  s.touchdown = { tick: s.tick, speed: knots, descent, x: s.x, n: s.n };
   s.onRunway = true;
   s.bank = 0; s.pitch = 0; s.y = ground + 1.12; s.vy = 0;
 }

@@ -34,10 +34,13 @@ The two input tapes in `replays/` start at dispatch. The pause menu accepts eith
 
 ````powershell
 node tests/flight-recorder.mjs
+node tests/physics.mjs
 node tests/browser.mjs game screenshots ..\rainkeel-browser-work
 ````
 
 The recorder flies both missions through the regular control interface and checks their landing results. The browser test starts a local server and an isolated desktop Chrome profile, checks keyboard and mouse input, plays each tape from tick zero, captures JPEGs at the event ticks in `shots.json`, and continues both flights to their result. Set `CHROME_PATH` to select a different Chrome executable.
+
+On flat ground at 40 m/s, a stream released 12 m above the surface flies for 0.948 s. Holding for 1.75 s delivers 240, 240 and 220 litres to the three strips. Closing at 1.60 s leaves the last strip burning at 160 litres. The focused physics checks also exercise missed drops, repeated intake, load, stalls, glide, landing failures and playback at different render rates.
 
 ## Export
 

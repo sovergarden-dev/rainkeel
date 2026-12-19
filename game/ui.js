@@ -30,6 +30,7 @@ export function instruments(actions) {
     else if(s.lowLoad)hint='LOAD SHORT · refill and cross dam again';
     else if(s.onRunway)hint='B · brake';
     else if(s.scoop>.1&&s.water<CAPACITY)hint=s.scoopHint||'SCOOPING · hold 68–84 KT';
+    else if(s.skim && s.water>=CAPACITY)hint='TANK FULL · raise nose to climb';
     else if(!s.scoops&&s.time<9)hint='↓ Descend to the buoys   ·   Hold Shift to scoop';
     else if(!s.scoops && Math.abs(s.x)<70 && Math.abs(s.n)<250)hint='SHIFT · scoop at 68–84 KT';
     else if(s.water>0 && dist<380 && s.mission==='FIRE RUN' && s.out<3 && !s.dropOpen)hint='SPACE · hold to drop';

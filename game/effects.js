@@ -16,8 +16,9 @@ function pool(scene, geo, size, material) {
 const flat = color => new T.MeshBasicMaterial({color});
 const matte = () => new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1});
 export function createEffects(scene) {
-  const flames=pool(scene,new T.IcosahedronGeometry(1,0),1300,flat(0xffffff));
-  const smoke=pool(scene,new T.IcosahedronGeometry(1,1),580,matte());
+  const flames=pool(scene,new T.ConeGeometry(1,2,7),1300,flat(0xffffff));
+  const smokeMat=matte();smokeMat.transparent=true;smokeMat.opacity=.48;smokeMat.depthWrite=false;
+  const smoke=pool(scene,new T.IcosahedronGeometry(1,1),580,smokeMat);
   const earth=pool(scene,new T.CylinderGeometry(1,1,.12,10),170,matte());
   const foam=pool(scene,new T.IcosahedronGeometry(1,0),780,flat(0xffffff));
   const spray=pool(scene,new T.BoxGeometry(1,1,1),200,flat(0xffffff));
@@ -31,7 +32,7 @@ export function createEffects(scene) {
   }
   const ribbonGeo=new T.BufferGeometry();
   ribbonGeo.setAttribute('position',new T.BufferAttribute(vertices,3));ribbonGeo.setAttribute('color',new T.BufferAttribute(faceColors,3));ribbonGeo.setIndex(faces);ribbonGeo.setDrawRange(0,0);
-  const ribbon=new T.Mesh(ribbonGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));ribbon.frustumCulled=false;scene.add(ribbon);
+  const ribbon=new T.Mesh(ribbonGeo,[new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})]);ribbon.frustumCulled=false;scene.add(ribbon);
   const shadowMat=new T.MeshBasicMaterial({color:0x183b40,opacity:.28,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
   const shadow=new T.Group();scene.add(shadow);
   for(const [w,d,z] of [[24,3,0],[2.9,16,0],[8,1.5,7]]) {
@@ -48,12 +49,18 @@ export function createEffects(scene) {
           const along=cell*24+1+noise(id+2)*22,across=(noise(id+108)-.5)*18;
           const x=front.x+along*Math.sin(h)+across*Math.cos(h),n=front.n+along*Math.cos(h)-across*Math.sin(h),g=terrain(x,n);
           if(j<12)earth.put(x,g+.08,n,3+noise(id)*3,1,2.5+noise(id+1)*3,noise(id)*6,heat>.8?0x71523b:0x334640);
+          if(j%4===0){
+            const treeH=(2.3+noise(id+39)*1.5);
+            flames.put(x,g+treeH,n,.23,treeH,.26,0,0x3d3730,.08);
+            flames.put(x,g+treeH*1.35,n,1.35,treeH*.71,1.38,noise(id)*4,heat>.75?0x476044:0x424e41);
+            flames.put(x,g+treeH*1.89,n,.89,treeH*.56,.81,noise(id)*4,heat>.75?0x536c47:0x485448);
+          }
           if(heat>1e-7){
             const flicker=.83+.17*Math.sin(s.time*9+id*.7),height=(2.1+noise(id+24)*2.6)*flicker*(.45+.55*heat);
-            flames.put(x,g+height*.78,n,2,height,1.65,noise(id)*5,0xf15325,.13);
-            flames.put(x+.2,g+height*.47,n,1.25,height*.63,1.2,noise(id)*5,0xffa122);
-            flames.put(x+.45,g+height*.27,n+.26,.7,height*.39,.75,0,0xffdf59);
-            if(j%4===0){const t=fract(s.time*.21+noise(id)),r=1.5+t*1.6;smoke.put(x+3*t,g+3+t*7,n+3*t,r,r*1.18,r,noise(id)*5,t<.6?0x787875:0xa2a099);}
+            flames.put(x,g+height*.74,n,2.25,height*.88,1.9,noise(id)*5,0xe04b24,.25);
+            flames.put(x-.55,g+height*.54,n-.72,1.68,height*.65,1.48,noise(id)*5,0xff9221,-.13);
+            flames.put(x-.85,g+height*.35,n-1.10,1.1,height*.44,1.12,0,0xffdb65,.12);
+            if(j%4===0){const t=fract(s.time*.23+noise(id)),r=.68+t*1.8;smoke.put(x+4.4*t,g+3.2+t*8,n+3.4*t,r,r*1.32,r,noise(id)*5,t<.6?0x82796d:0xa7a396);}
           }
         }
       }
@@ -72,6 +79,13 @@ export function createEffects(scene) {
       rows++;
     }
     ribbonGeo.attributes.position.needsUpdate=true;ribbonGeo.setDrawRange(0,Math.max(0,rows-1)*sides*6);
+    ribbonGeo.clearGroups();
+    let begin=0;
+    for(let i=1;i<=rows;i++){
+      if(i<rows && parcels[i].tick===parcels[i-1].tick+1)continue;
+      if(i-begin>1)ribbonGeo.addGroup(begin*sides*6,(i-begin-1)*sides*6,0);
+      begin=i;
+    }
     for(const p of s.splashes){
       const t=(s.tick-p.tick)/42;
       for(let j=0;j<4;j++){
@@ -93,7 +107,7 @@ export function createEffects(scene) {
       const dt=(s.tick-s.touchdown.tick)/60,t=dt+i*.018,r=.20+t*.9;
       smoke.put(s.touchdown.x+i*.4,4.3+t*1.5,s.touchdown.n+(i%2?2.8:-2.8),r*1.8,r,r,i,0xd1cbc2);
     }
-    if(s.prediction && s.water>0 && !s.onRunway){
+    if(s.prediction && s.water>0 && !s.skim && !s.onRunway){
       const p=s.prediction.impact;
       for(const side of [-1,1]){guide.put(p.x+side*3.3,p.y+.16,p.n,.34,.09,2.5,0,0xe1ffdc);guide.put(p.x+side*2.8,p.y+.16,p.n+1.2,1.35,.09,.32,0,0xe1ffdc);}
     }

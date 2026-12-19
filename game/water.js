@@ -40,7 +40,7 @@ export function scoopWater(s, input) {
 }
 
 export function releaseWater(s, input) {
-  s.dropOpen = input.drop && s.water > 0 && !s.onRunway;
+  s.dropOpen = Boolean(input.drop && s.water > 0 && !s.onRunway);
   s.prediction = predictImpact(s);
   for (let i = s.parcels.length - 1; i >= 0; i--) {
     const p = s.parcels[i];
@@ -56,7 +56,7 @@ export function releaseWater(s, input) {
     const p = s.prediction;
     s.water -= litres;
     s.released += litres;
-    s.parcels.push({ ...p, age: 0, litres, cell: findBurnCell(s.fronts, p.impact.x, p.impact.n) });
+    s.parcels.push({ ...p, age: 0, tick: s.tick, litres, cell: findBurnCell(s.fronts, p.impact.x, p.impact.n) });
   }
   s.letGo = s.dropOpen && enoughInFlight(s);
 }

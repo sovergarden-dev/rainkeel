@@ -87,6 +87,11 @@ try {
   await call('Emulation.setDeviceMetricsOverride',{width:800,height:560,deviceScaleFactor:1,mobile:false});
   await key('KeyR',true);await key('KeyR',false);assert.equal((await js('rainkeel.status()')).scoops,0);
   assert.equal(await js('document.querySelector("canvas").width'),800);
+  await js("rainkeel.loadReplay({version:1,mission:'FIRE RUN',end:600,changes:[[0,0,-1,0,0,0,0,0,0]]})");
+  const crash=await checkpoint(600);assert.ok(crash.result&& !crash.won);
+  await key('KeyR',true);await key('KeyR',false);
+  const fresh=await js('rainkeel.status()');assert.deepEqual([fresh.result,fresh.water,fresh.scoops,fresh.fires,fresh.gear],['',0,0,0,false]);
+  console.log('Crash and retry',crash.result,'fresh dispatch',fresh.mission);
   console.log('Chrome',await js('navigator.userAgent'),'HTTP failures',badFiles,'blocked external requests',external,'runtime errors',errors);
   assert.deepEqual([badFiles,external,errors],[[],[],[]]);
 }finally{

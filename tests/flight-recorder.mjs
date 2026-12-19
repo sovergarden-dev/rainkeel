@@ -42,7 +42,7 @@ function record(mission) {
       u=track(s,0,s.x,DAM.y-2,39.3);
       if(s.n>DAM.n+60){if(!s.passedDam)throw Error('Dam missed '+JSON.stringify([s.x,s.y]));stage='east';event('Dam cleared');}
     }else if(stage==='east'){
-      u=track(s,90,s.n-900<0?900-s.n:-(s.n-900),50,42);
+      u=track(s,90,900-s.n,50,42);
       if(s.x>1770)stage='south';
     }else if(stage==='south'){
       u=track(s,180,2000-s.x,35,42);
@@ -64,7 +64,8 @@ function record(mission) {
         if(targetIndex===3)stage='south';
       }
     }else{
-      const h=s.x>1470?18:Math.max(4.3,4.65+(s.x-1265)*.065);
+      const aim=mission==='WATER LIFT'?1435:1468;
+      const h=s.x>1680?18:Math.max(4.2,4.65+(s.x-aim)*.065);
       u=track(s,270,s.n+400,h,34.2,1.9);
       u.gear=!s.gearDown;
       if(s.camera)u.view=true;
