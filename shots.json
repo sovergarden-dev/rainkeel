@@ -1,5 +1,5 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  {"file":"01-drop.jpg","mission":"FIRE RUN","replay":"replays/fire-run.json","tick":5148,"action":"Hold the valve open until the first LET GO at Beacon Point."},
+  {"file":"02-scoop.jpg","mission":"WATER LIFT","replay":"replays/water-lift.json","tick":1107,"action":"Hold the intake in the buoy lane until the tank contains 1700 litres."},
+  {"file":"03-landing.jpg","mission":"FIRE RUN","replay":"replays/fire-run.json","tick":10570,"action":"Follow the cover flight through the third front to three ticks after wheel contact. Continue braking to tick 11085."}
 ]

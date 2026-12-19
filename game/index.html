@@ -1,19 +1,25 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Block Dodger</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #11141b; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  /* Read aloud, never shown: the status line screen readers announce. */
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182c30">
+  <title>Rainkeel | Amphibious Flight</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./instruments.css">
 </head>
 <body>
-<canvas id="game" aria-label="Block Dodger: move the paddle left and right to dodge falling blocks and catch coins"></canvas>
-<p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/main.js"></script>
+  <canvas id="viewport" aria-label="Aircraft chase view"></canvas>
+  <main id="hud" aria-label="Flight instruments">
+    <section class="mission instrument"><div class="callsign"><i class="wingmark"></i> RAINKEEL <span>27</span></div><strong id="mission"></strong><div id="objective"></div></section>
+    <section class="heading instrument"><div class="kicker">HDG <b id="hdg"></b></div><div class="scale"><i id="ticks"></i></div></section>
+    <section class="flight instrument"><div class="dial"><label>ALT</label><strong id="alt"></strong><small>M AGL</small></div><div class="dial"><label>SPD</label><strong id="spd"></strong><small>KT</small></div><div class="speed-strip"><i></i><b id="needle"></b></div></section>
+    <section class="status instrument"><div class="kicker" id="progress"></div><div class="lowerline"><span>FUEL</span><b id="fuel"></b><span id="home"></span></div><div class="lowerline"><span>THR</span><b id="thr"></b><span id="gear"></span></div></section>
+    <section class="tank instrument"><div class="kicker">WATER <b id="cue"></b></div><div class="amount"><strong id="water"></strong><small>L</small></div><div class="tankbar"><i id="fill"></i></div><div class="tankmeta"><span id="scoops"></span><span id="waterStatus"></span></div></section>
+    <div id="hint"></div>
+  </main>
+  <button id="menuButton" aria-label="Pause flight">Ⅱ</button>
+  <dialog id="menu"><div class="callsign"><i class="wingmark"></i> RAINKEEL FLIGHT DECK</div><h1 id="menuTitle">Flight paused</h1><p id="report"></p><div class="buttons"><button id="resume">Resume</button><button id="retry">Fly again</button><button id="sound">Sound on</button></div><h2>Dispatch</h2><div class="buttons"><button data-mission="FIRE RUN">Fire Run</button><button data-mission="WATER LIFT">Water Lift</button></div><h2>Controls</h2><dl><dt>Arrow keys / left drag</dt><dd>Bank and pitch</dd><dt>W / S or wheel</dt><dd>Throttle</dd><dt>Shift</dt><dd>Hold scoop · 68–84 kt</dd><dt>Space / right button</dt><dd>Hold water valve</dd><dt>G / B</dt><dd>Landing gear / brakes</dd><dt>C / P / M</dt><dd>Camera / pause / sound</dd></dl><label class="load">Load input replay <input id="replay" type="file" accept=".json"></label></dialog>
+  <script type="module" src="./main.js"></script>
 </body>
 </html>

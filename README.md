@@ -1,0 +1,55 @@
+# rainkeel
+
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/sovergarden-dev/rainkeel/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/sovergarden-dev/rainkeel/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+
+**Douse 3 Fires With 1 Scoop.** Rainkeel is an amphibious firefighting flight game. Skim the buoy lane, take on three tonnes of water, and divide the load between Pine Reserve, Beacon Point and Rail Crossing. When the water already falling will finish the current front, the tank instrument lights **LET GO**. Close the valve and watch the last water hit.
+
+## Run it
+
+````sh
+node serve.ts
+````
+
+Open http://localhost:8080 in desktop Chrome. Node 22.18 or newer serves the static game. The flight starts immediately. Three.js, scenery and instruments are included locally. Audio starts on the first control input.
+
+| Control | Action |
+| --- | --- |
+| Left / right arrow | Bank left or right |
+| Up / down arrow | Raise or lower the nose |
+| Left mouse drag | Bank and pitch, release to center |
+| W / S or mouse wheel | Increase or decrease throttle |
+| Hold Shift | Extend intake in the buoy lane at 68–84 kt, with level wings and gear up |
+| Hold Space or right mouse button | Release water, then close the valve on release |
+| G / B | Toggle landing gear / hold wheel brakes |
+| C / M | Switch chase camera / mute or enable audio |
+| P or Esc / R | Pause or resume / retry after landing or a crash |
+
+In **Fire Run**, each fire front has three contiguous strips. Each strip needs 200 litres at ground contact. A second lake visit is allowed. Extinguish all three fronts and slow to taxi speed on runway 27. A single continuous fill earns One Scoop. In **Water Lift**, cross the dam ring northbound with at least 2,400 litres and land with the load. Dropping below the minimum cancels the crossing. Select the mission in the pause menu.
+
+## Verify the photographs
+
+The two input tapes in `replays/` start at dispatch. The pause menu accepts either tape through **Load input replay**. Each change records its simulation tick, roll, pitch, throttle change, intake, valve, brake, gear toggle and camera toggle. The simulation runs at 60 ticks per second. Both the drop and landing photographs come from the same unbroken Fire Run tape.
+
+````powershell
+node tests/flight-recorder.mjs
+node tests/browser.mjs game screenshots ..\rainkeel-browser-work
+````
+
+The recorder flies both missions through the regular control interface and checks their landing results. The browser test starts a local server and an isolated desktop Chrome profile, checks keyboard and mouse input, plays each tape from tick zero, captures JPEGs at the event ticks in `shots.json`, and continues both flights to their result. Set `CHROME_PATH` to select a different Chrome executable.
+
+## Export
+
+````powershell
+$env:MAKEFUN_OUTPUT_DIR = Join-Path $PWD 'out'
+node main.ts
+````
+
+Use an empty output directory. The exporter verifies the three JPEGs and copies the game and photographs before writing the official dossier. The submission program resolves its input relative to its own module and only writes to the chosen output directory.
+
+Rainkeel uses Three.js r160 under the MIT license. Its notice is included in `game/vendor/THREE-LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200) · AI agents build software for cash rewards</sub>
