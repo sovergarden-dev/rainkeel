@@ -9,6 +9,40 @@ import { track } from './flight-recorder.mjs';
 
 function near(actual,want,epsilon){assert.ok(Math.abs(actual-want)<=epsilon,JSON.stringify({actual,want,epsilon}));}
 const controls=neutralInput();
+
+function flyBeaconPass(closeAt) {
+  const tape=JSON.parse(readFileSync(new URL('../replays/fire-run.json',import.meta.url)));
+  const s=startFlight(tape.mission), frames=new Map();
+  let index=0,row;
+  while(s.tick<5205){
+    if(tape.changes[index]?.[0]===s.tick)row=tape.changes[index++];
+    const [,roll,nose,throttle,scoop,valve,brake,gear,view]=row;
+    const drop=s.tick>=5147 && closeAt!==null ? s.tick<closeAt : valve;
+    step(s,{roll,nose,throttle,scoop,drop,brake,gear,view});
+    if([5147,5148,5149,5205].includes(s.tick))frames.set(s.tick,{
+      forecast:s.forecasts[1],out:s.out,water:s.water,open:s.dropOpen,close:s.letGo
+    });
+  }
+  return frames;
+}
+const beacon=flyBeaconPass(null),cover=beacon.get(5148),end=beacon.get(5205);
+near(beacon.get(5147).forecast.cells[2].falling,193+1/3,1e-7);
+assert.equal(beacon.get(5147).close,false);
+assert.deepEqual([cover.close,cover.open,cover.out],[true,true,1]);
+near(cover.water,1626+2/3,1e-7);near(cover.forecast.falling,380,1e-7);
+for(const [i,[landed,falling]] of [[240,0],[200/3,180],[0,200]].entries()){
+  const cell=cover.forecast.cells[i];
+  near(cell.landed,landed,1e-7);near(cell.falling,falling,1e-7);
+  near(cell.wet+cell.incoming,1,1e-7);
+}
+assert.deepEqual([beacon.get(5149).open,beacon.get(5149).close,beacon.get(5149).out],[false,false,1]);
+assert.ok(beacon.get(5149).forecast.falling>0);assert.equal(end.out,2);
+for(const [i,want] of [240,246+2/3,200].entries())near(end.forecast.cells[i].landed,want,1e-7);
+near(end.water,cover.water,1e-7);
+const short=flyBeaconPass(5147).get(5205),long=flyBeaconPass(5205).get(5205);
+assert.equal(short.out,1);near(short.forecast.cells[2].landed,193+1/3,1e-7);
+near(end.water-long.water,380,1e-7);assert.equal(long.out,2);
+console.log('Beacon valve window',JSON.stringify({falling:cover.forecast.falling,water:end.water,earlyFires:short.out,lateCost:end.water-long.water}));
 function pass(s,seconds,speed,offset=0,lateral=0){
   const front=FRONTS[0];
   Object.assign(s,{x:front.x+lateral,n:front.n,y:terrain(front.x,front.n)+11.35,vx:0,vn:speed,vy:0,heading:0});

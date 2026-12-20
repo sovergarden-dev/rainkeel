@@ -13,9 +13,15 @@
   <main id="hud" aria-label="Flight instruments">
     <section class="mission instrument"><div class="callsign"><i class="wingmark"></i> RAINKEEL <span>27</span></div><strong id="mission"></strong><div id="objective"></div></section>
     <section class="heading instrument"><div class="kicker">HDG <b id="hdg"></b></div><div class="scale"><i id="ticks"></i></div></section>
-    <section class="flight instrument"><div class="dial"><label>ALT</label><strong id="alt"></strong><small>M AGL</small></div><div class="dial"><label>SPD</label><strong id="spd"></strong><small>KT</small></div><div class="speed-strip"><i></i><b id="needle"></b></div></section>
-    <section class="status instrument"><div class="kicker" id="progress"></div><div class="lowerline"><span>FUEL</span><b id="fuel"></b><span id="home"></span></div><div class="lowerline"><span>THR</span><b id="thr"></b><span id="gear"></span></div></section>
-    <section class="tank instrument"><div class="kicker">WATER <b id="cue"></b></div><div class="amount"><strong id="water"></strong><small>L</small></div><div class="tankbar"><i id="fill"></i></div><div class="tankmeta"><span id="scoops"></span><span id="waterStatus"></span></div></section>
+    <div id="damGuide" aria-hidden="true" hidden><i></i></div>
+    <section class="flight instrument"><div class="dial"><label>ALT</label><strong id="alt"></strong><small>M AGL</small></div><div class="dial"><label>SPD</label><strong id="spd"></strong><small>KT</small></div><div id="speedStrip" class="speed-strip"><i></i><b id="needle"></b><span class="low">68</span><span class="high">84</span></div></section>
+    <section class="status instrument"><div class="kicker" id="progress"></div><div id="scoops"></div><div class="lowerline"><span>FUEL</span><b id="fuel"></b><span id="home"></span></div><div class="lowerline"><span>THR</span><b id="thr"></b><span id="gear"></span></div></section>
+    <section class="tank instrument">
+      <div id="dropReadout" hidden><strong id="cue"></strong><b id="falling"></b><div id="strips" aria-label="Water coverage of the three ground strips"></div></div>
+      <div id="contactReadout" hidden><strong>TOUCHDOWN</strong><b id="descent"></b><span>B · BRAKE</span></div>
+      <div class="amount"><label>WATER</label><strong id="water"></strong><small>L</small></div>
+      <div class="tankbar"><i id="fill"></i></div><div id="waterStatus"></div>
+    </section>
     <div id="hint"></div>
   </main>
   <button id="menuButton" aria-label="Pause flight">Ⅱ</button>

@@ -56,10 +56,16 @@ export function makeAircraft(scene) {
     loft(root, [[0,-2.4,1.9,3.65],[3.6,-2.4,1.9,3.67],[9.9,-2.05,1.54,3.85],[12.25,-1.75,1.26,3.98],[13,-1.48,.86,4.0]].map(([x,f,t,y])=>wingCross(side*x,f,t,y)), [0,1,1,0,0],[teal,yellow]);
     const stripe = block(root, cream, side*9.25,4.038,-.1,.66,.075,3.34); stripe.rotation.z=side*.027;
     block(root, teal, side*10.15,4.065,-.09,.34,.08,3.22);
+    const tip=block(root,gold,side*12.46,4.15,-.25,.58,.08,2.37);tip.rotation.y=side*.09;
     const flap = joint(root,side*8.1,3.96,1.27); block(flap,gold,0,0,.26,6.0,.16,.56); ailerons.push(flap);
     const engine = spindle(root, gold, side*4.6,3.94,-1.63,1.02,1.02,2.38);
     const cowl = part(root,new T.CylinderGeometry(.9,.99,.58,16),teal,engine.position.x,3.94,-3.35); cowl.rotation.x=Math.PI/2;
+    for(const z of [-2.98,-2.77,-2.56]){
+      const seam=part(root,new T.TorusGeometry(.95,.045,5,20),dark,side*4.6,3.94,z);seam.scale.setScalar(1-(z+2.56)*.15);
+    }
+    const exhaust=part(root,new T.CylinderGeometry(.21,.27,.88,9),dark,side*5.43,3.72,-.85);exhaust.rotation.x=1.32;
     const prop = joint(root,side*4.6,3.94,-3.82); props.push(prop);
+    part(prop,new T.CircleGeometry(1.82,28),new T.MeshBasicMaterial({color:0x2c4748,side:T.DoubleSide,transparent:true,opacity:.13,depthWrite:false}));
     spindle(prop,cream,0,0,-.12,.42,.42,.55);
     for (let i=0;i<3;i++) {
       const blade=joint(prop,0,0,0); blade.rotation.z=i*2*Math.PI/3;
@@ -67,12 +73,15 @@ export function makeAircraft(scene) {
       block(blade,cream,.15,1.67,0,.27,.31,.14);
     }
     block(root,teal,side*10.95,2.32,.08,.21,2.9,.32);
+    const brace=block(root,cream,side*10.40,2.51,.17,.12,2.72,.16);brace.rotation.z=side*.38;
     spindle(root,teal,side*10.95,1.03,-.05,.57,.55,2.14);
     spindle(root,gold,side*10.95,1.24,-.12,.61,.4,2.08);
     const lamp=spindle(root,new T.MeshBasicMaterial({color:side<0?0xff3933:0x48ff9d}),side*12.86,4.0,-.29,.18,.15,.23); floats.push(lamp);
     const door=joint(root,side*.88,.67,.78); block(door,dark,-side*.44,0,0,.9,.14,2.15); doors.push(door);
     const leg=joint(root,side*2.8,1.35,1.6); block(leg,cream,0,-.95,0,.15,1.95,.18);
     const tire=part(leg,new T.CylinderGeometry(.53,.53,.35,16),rubber,0,-2.02,0); tire.rotation.z=Math.PI/2; wheels.push(leg);
+    const hub=part(tire,new T.CylinderGeometry(.26,.26,.38,12),cream);block(hub,teal,.07,0,.04,.09,.4,.3);
+    block(leg,teal,0,-.48,0,.25,.87,.29);
   }
   const noseLeg=joint(root,0,1.35,-4.3); block(noseLeg,cream,0,-.95,0,.16,1.95,.16);
   const noseWheel=part(noseLeg,new T.CylinderGeometry(.43,.43,.34,14),rubber,0,-2.1,0); noseWheel.rotation.z=Math.PI/2; wheels.push(noseLeg);

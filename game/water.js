@@ -1,5 +1,9 @@
 import { CAPACITY, DT, RAD, approach, terrain, toKnots } from './state.js';
-import { absorbWater, enoughInFlight, findBurnCell } from './fires.js';
+import { absorbWater, enoughInFlight, findBurnCell, forecastFronts } from './fires.js';
+
+export function intakeSpeedBand(knots) {
+  return knots < 68 ? 'low' : knots > 84 ? 'high' : 'inside';
+}
 
 export function bellyDoor(s) {
   const rear = 0.8, height = 0.65;
@@ -25,10 +29,10 @@ export function predictImpact(s, ground = terrain) {
 export function scoopWater(s, input) {
   s.scoop = approach(s.scoop, input.scoop ? 1 : 0, DT * 3);
   const lane = Math.abs(s.x) <= 33 && s.n >= -196 && s.n <= 196;
-  const knots = toKnots(s.speed);
+  const band = intakeSpeedBand(toKnots(s.speed));
   const conditions = !lane ? 'FIND BUOY LANE' : !input.scoop || s.scoop < 0.85 ? 'LOWER SCOOP' :
     s.gear > 0.05 ? 'RETRACT GEAR' : Math.abs(s.bank) > 6 ? 'LEVEL WINGS' :
-    knots > 84 ? 'SLOW DOWN' : knots < 68 ? 'ADD POWER' : s.y > 1.2 ? 'DESCEND TO LAKE' : s.vy < -2 ? 'EASE DESCENT' : '';
+    band === 'high' ? 'SLOW DOWN' : band === 'low' ? 'ADD POWER' : s.y > 1.2 ? 'DESCEND TO LAKE' : s.vy < -2 ? 'EASE DESCENT' : '';
   s.scoopHint = conditions;
   if (conditions) { s.scooping = false; return; }
   const litres = Math.min(750 * DT, CAPACITY - s.water);
@@ -51,12 +55,15 @@ export function releaseWater(s, input) {
     s.parcels.splice(i, 1);
   }
   s.splashes = s.splashes.filter(v => s.tick - v.tick < 42);
+  const target = findBurnCell(s.fronts, s.prediction.impact.x, s.prediction.impact.n);
   if (s.dropOpen) {
     const litres = Math.min(s.water, 400 * DT);
     const p = s.prediction;
     s.water -= litres;
     s.released += litres;
-    s.parcels.push({ ...p, age: 0, tick: s.tick, litres, cell: findBurnCell(s.fronts, p.impact.x, p.impact.n) });
+    s.parcels.push({ ...p, age: 0, tick: s.tick, litres, cell: target });
   }
-  s.letGo = s.dropOpen && enoughInFlight(s);
+  s.forecasts = forecastFronts(s.fronts, s.parcels);
+  s.letGo = s.dropOpen && enoughInFlight(s, s.forecasts);
+  s.impactFront = target?.[0] ?? -1;
 }

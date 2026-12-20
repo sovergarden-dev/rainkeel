@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/sovergarden-dev/rainkeel/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![reward](https://make.fun/badge/best-flight-game-20261219-1200/sovergarden-dev/rainkeel/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
-**Douse 3 Fires With 1 Scoop.** Rainkeel is an amphibious firefighting flight game. Skim the buoy lane, take on three tonnes of water, and divide the load between Pine Reserve, Beacon Point and Rail Crossing. When the water already falling will finish the current front, the tank instrument lights **LET GO**. Close the valve and watch the last water hit.
+**Douse 3 Fires With 1 Scoop.** Rainkeel is an amphibious firefighting flight game. Skim the buoy lane, take on three tonnes of water, and divide the load between Pine Reserve, Beacon Point and Rail Crossing. Each of the three strips on the drop instrument shows water on the ground in solid fill and incoming water in hatching. When all three have enough, **CLOSE VALVE** lights. The litres marked **FALLING** are on course for that front. Release the control and watch them land. Only ground contact puts a fire out.
 
 ## Run it
 
@@ -27,6 +27,8 @@ Open http://localhost:8080 in desktop Chrome. Node 22.18 or newer serves the sta
 | P or Esc / R | Pause or resume / retry after landing or a crash |
 
 In **Fire Run**, each fire front has three contiguous strips. Each strip needs 200 litres at ground contact. A second lake visit is allowed. Extinguish all three fronts and slow to taxi speed on runway 27. A single continuous fill earns One Scoop. In **Water Lift**, cross the dam ring northbound with at least 2,400 litres and land with the load. Dropping below the minimum cancels the crossing. Select the mission in the pause menu.
+
+During intake, keep the speed pointer between 68 and 84 kt. The load mark is the 2,400 L delivery minimum. Follow the dashed sight toward the dam, then fly through the striped ring itself. On runway contact, read the wheel descent rate and brake to taxi speed to finish.
 
 ## Verify the photographs
 

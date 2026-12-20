@@ -2,7 +2,7 @@ import { DT, angleError, startFlight } from './state.js';
 import { step } from './missions.js';
 import { flightControls } from './input.js';
 import { instruments } from './ui.js';
-import { createChaseCamera } from './cameras.js';
+import { createChaseCamera, projectDam } from './cameras.js';
 import { makeAircraft } from './aircraft.js';
 import { createWorld } from './world.js';
 import { createEffects } from './effects.js';
@@ -43,7 +43,9 @@ function draw(alpha){
   const w=canvas.clientWidth,h=canvas.clientHeight;
   const pixel=renderer.getPixelRatio();
   if(canvas.width!==Math.floor(w*pixel)||canvas.height!==Math.floor(h*pixel))renderer.setSize(w,h,false);
-  plane.update(s,pose);world.update(s);effects(s);camera.draw(s,pose,w,h);ui.draw(s);audio.update(s);
+  plane.update(s,pose);world.update(s);effects(s,world.sun.position);camera.draw(s,pose,w,h);
+  ui.draw(s, s.mission==='WATER LIFT' && !s.passedDam ? projectDam(camera.camera,w,h) : null);
+  audio.update(s);
   renderer.render(scene,camera.camera);
 }
 function frame(time){

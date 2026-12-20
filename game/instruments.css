@@ -5,7 +5,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 #hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
 .instrument{position:absolute;background:var(--panel);border:1px solid #cce4c456;box-shadow:0 3px 13px #15262938;border-radius:5px}
 .mission{top:18px;left:18px;padding:12px 17px 13px;min-width:220px;border-left:4px solid var(--amber)}
-.callsign,.tankmeta,.lowerline,.kicker,label,small,button,h2,.load{font-weight:700;letter-spacing:.075em}
+.callsign,.lowerline,.kicker,label,small,button,h2,.load{font-weight:700;letter-spacing:.075em}
 .callsign{font-size:12px;display:flex;align-items:center;gap:8px;color:var(--amber)}
 .callsign span{border-left:1px solid var(--line);padding-left:8px}
 .wingmark{display:inline-block;width:22px;height:12px;background:var(--amber);clip-path:polygon(0 0,100% 0,66% 98%,45% 98%,64% 35%,8% 35%)}
@@ -25,7 +25,7 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 .dial strong,.amount strong{font-size:41px;line-height:1.02;font-weight:700;letter-spacing:-.04em}
 .dial small,.amount small{font-size:12px;color:#d4decf}
 .speed-strip{grid-column:2;position:relative;margin:3px 0 0 15px;height:4px;background:#506468}
-.speed-strip i{position:absolute;left:30%;width:27%;height:100%;background:#86c6aa}
+.speed-strip i{position:absolute;left:30%;width:26.6667%;height:100%;background:#86c6aa}
 .speed-strip b{position:absolute;top:-2px;width:3px;height:8px;background:var(--amber)}
 .status,.tank{bottom:18px;padding:12px 16px}
 .status{left:18px;min-width:241px}
@@ -34,14 +34,9 @@ canvas{display:block;width:100vw;height:100dvh;touch-action:none}
 .lowerline span:first-child{width:43px;color:var(--mint)}
 .lowerline span:last-child{font-size:11px;font-weight:600;color:#ced8bd;margin-left:auto}
 .tank{right:18px;width:245px;border-top:3px solid #89d7cb}
-.tank .kicker{justify-content:space-between;min-height:26px;font-size:22px}
-#cue{background:var(--amber);color:#24352f;padding:2px 6px;font-size:18px;letter-spacing:.04em}
-#cue:empty{display:none}
-.amount{margin:0 0 7px}.amount small{margin-left:6px}
 .tankbar{height:9px;position:relative;background:#45595b;border-radius:1px;overflow:hidden}
 .tankbar i{height:100%;display:block;background:#7fd9cc}
 .tankbar:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent 32.7%,#183136 32.7% 34%,transparent 34% 66%,#183136 66% 67.3%,transparent 67.3%)}
-.tankmeta{display:flex;justify-content:space-between;margin-top:6px;color:#d7dfca;font-size:12px}
 #hint{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#193336ee;padding:7px 13px;border-radius:3px;font-weight:650;font-size:15px;color:#fff1cc}
 #hint:empty{display:none}
 #menuButton{position:absolute;top:116px;right:18px;padding:4px 10px;font-size:15px;background:var(--panel)}
@@ -52,4 +47,44 @@ dialog::backdrop{background:#11272977}
 dialog h1{font-size:27px;margin:12px 0 6px}dialog h2{font-size:13px;text-transform:uppercase;color:var(--mint);margin:20px 0 9px}dialog p{margin:8px 0 16px;line-height:1.45}
 .buttons{display:flex;gap:7px;flex-wrap:wrap}#resume{background:#f2c765;color:#193134}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:14px}dd{margin:0;color:#d3dccb}.load{display:inline-block;font-size:12px}.load input{width:1px;opacity:0}
-@media(max-width:760px){.mission,.status{left:7px;min-width:0}.mission,.heading,.flight{top:7px}.tank,.flight{right:7px}.status,.tank{bottom:7px}.instrument{padding:7px 9px}.heading{width:120px}.tank{width:164px}.mission strong{font-size:21px}.dial strong,.amount strong,#hdg{font-size:27px}.dial label,.kicker,#progress{font-size:14px}.tankmeta,.lowerline{font-size:10px}.callsign{font-size:10px}#objective{font-size:12px}.lowerline span:last-child{display:none}#hint{bottom:100px;font-size:12px}#menuButton{top:77px;right:7px}}
+[hidden]{display:none!important}
+.tank{width:clamp(176px,21vw,265px);padding:10px 14px}
+.amount{display:flex;align-items:baseline;gap:5px;margin:0 0 6px}
+.amount label{color:var(--mint);font-size:16px;margin-right:auto}
+.amount strong{font-size:29px}.amount small{margin:0;font-size:15px}
+#cue,#contactReadout strong{display:block;font-size:clamp(20px,2.2vw,29px);font-weight:800;line-height:1.14;letter-spacing:-.02em}
+.ready #cue{background:var(--amber);color:#142629;margin:-5px -8px 3px;padding:3px 8px}
+#falling,#descent{display:block;font-size:clamp(16px,1.8vw,23px);font-weight:650}
+#strips{display:flex;gap:4px;margin:5px 0 9px}
+#strips i{position:relative;display:flex;flex:1;height:15px;border:1px solid #c6d4d0;background:#102427}
+#strips span{background:#d9f6e9}
+#strips b{background:repeating-linear-gradient(128deg,#e6fffb 0 3px,#435d61 3px 7px)}
+#strips em{position:absolute;inset:0;font:bold 15px/13px Arial;text-align:center;color:#15292b}
+#contactReadout{padding-bottom:7px;margin-bottom:5px;border-bottom:1px solid var(--line)}
+#contactReadout strong,#waterStatus{color:var(--amber)}#contactReadout span{color:var(--mint);font-weight:bold}
+#waterStatus:not(:empty){padding-top:5px;font-size:clamp(14px,1.5vw,20px);font-weight:bold}
+.tankbar.delivery:after{background:linear-gradient(to right,transparent 79.5%,white 79.5% 80.5%,transparent 80.5%)}
+#progress{border:0;padding:0}#scoops{color:var(--ink);font-size:18px;font-weight:750;border-bottom:1px solid var(--line);padding-bottom:4px}
+.speed-strip span{display:none}
+.speed-strip.intake{grid-column:1/3;margin:8px 0 17px;height:6px}
+.intake span{position:absolute;display:block;top:6px;font:bold 15px/1.1 'Segoe UI',sans-serif;transform:translateX(-50%)}
+.intake .low{left:30%}.intake .high{left:56.6667%}
+.intake[data-range=low] .low,.intake[data-range=high] .high{background:var(--amber);color:#15272a}
+.intake[data-range=inside] i{background:#c0fbe2}
+.intake b{top:-5px;width:8px;height:15px;transform:translateX(-50%);background:white;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}
+#damGuide{position:absolute;transform:translate(-50%,-50%);border:3px dashed #fcf7cb;border-radius:50%;filter:drop-shadow(0 1px 2px #071d27) drop-shadow(0 -1px 1px #071d27)}
+#damGuide i{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-5px);width:30px;height:15px;background:#ffdf6a;clip-path:polygon(0 0,50% 45%,100% 0,100% 52%,50% 100%,0 52%)}
+#menuButton{top:145px}
+.cargo .amount label:after{content:" · TANK"}
+.cargo #waterStatus{font-size:clamp(19px,1.9vw,25px)}
+#contactReadout strong{font-size:clamp(21px,2.4vw,32px)}
+#contactReadout b{font-size:clamp(20px,2.2vw,28px)}
+.intake span{font-size:18px}
+@media(max-width:960px){
+  .mission,.status{left:7px;min-width:0}.mission,.heading,.flight{top:7px}.tank,.flight{right:7px}.status,.tank{bottom:7px}
+  .instrument{padding:7px 9px}.heading{width:120px}.mission strong{font-size:21px}.dial strong,#hdg{font-size:27px}
+  .flight{grid-template-columns:auto auto;gap:0 7px;padding:6px 7px}.dial{column-gap:3px}.dial+.dial{padding-left:7px}.dial small{font-size:9px}
+  .dial label,.kicker,#progress{font-size:14px}.lowerline,.callsign{font-size:10px}#objective{font-size:12px}.lowerline span:last-child{display:none}
+  #hint{bottom:93px;font-size:12px}#menuButton{top:97px;right:7px}#scoops{font-size:13px}
+  .tank{padding:7px 10px}.amount strong{font-size:22px}.amount label{font-size:12px}.intake span{font-size:12px}
+}
